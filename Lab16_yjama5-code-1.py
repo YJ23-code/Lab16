@@ -18,14 +18,31 @@ with open(filename) as f:
     header_row = next(reader)
 
     for index, column_header in enumerate(header_row):
-        print(index, column_header)
+        if column_header == 'DATE':
+            date_index = index
+        elif column_header == 'OHUR':
+            rate_index = index
 
     for row in reader:
         try:
-            current_date = datetime.strptime(row[0], '%Y-%m-%d')
-            rate = float(row[1])
+            current_date = datetime.strptime(row[date_index], '%Y-%m-%d')
+            rate = float(row[rate_index])
         except (ValueError, IndexError):
             continue
         else:
             dates.append(current_date)
             rates.append(rate)
+
+plt.style.use('seaborn-v0_8-darkgrid')
+
+fig, ax = plt.subplots(figsize=(10, 6))
+
+ax.plot(dates, rates, color='blue')
+ax.set_title('Ohio Unemployment (by Month): 1976 - 2022')
+ax.set_xlabel('Date')
+ax.set_ylabel('Unemp Rate')
+
+fig.autofmt_xdate()
+
+plt.savefig('ohio_unemployment.png')
+plt.show()
